@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Itinerario Cuaresmal - Día 6</title>
+    
+    <!-- Carregando Bibliotecas Essenciais via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Fontes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        .font-sacred { font-family: 'Playfair Display', serif; }
+        .font-reading { font-family: 'Lato', sans-serif; }
+        .text-deep-purple { color: #2D1B36; }
+        .text-gold { color: #96712E; }
+        
+        /* Configuración del Fondo Desierto */
+        .bg-desert-theme {
+            background-color: #FDFBF7;
+            background-image: 
+                linear-gradient(to bottom, rgba(253, 251, 247, 0.85), rgba(253, 251, 247, 0.95)),
+                url('https://i.postimg.cc/kDr2xG3p/Gemini-Generated-Image-kmerfqkmerfqkmer-(1).png');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+        }
+        
+        /* Animaciones suaves */
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body class="bg-desert-theme text-[#2D1B36]">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- ÍCONES (SVG Inline) ---
+        const Icons = {
+            ChevronDown: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>,
+            ChevronUp: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m18 15-6-6-6 6"/></svg>,
+            BookOpen: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>,
+            Activity: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>,
+            Heart: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>,
+            CheckCircle2: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>,
+            AlertCircle: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>,
+            Cross: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 2v20"/><path d="M5 8h12"/></svg>,
+            ScrollText: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v2a2 2 0 0 0 2 2z"/></svg>,
+            Play: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>,
+            Pause: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="4" height="16" x="6" y="4"/><rect width="4" height="16" x="14" y="4"/></svg>,
+            RefreshCw: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>,
+            Clock: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
+            Flame: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 17c1.38 0 2.5-1.12 2.5-2.5s-1.12-2.5-2.5-2.5-2.5 1.12-2.5 2.5z"/><path d="M15.5 19a3.5 3.5 0 0 0 0-7h-1.63a6.83 6.83 0 0 1-5.32-8.54A6.83 6.83 0 0 0 3 13.5a6.83 6.83 0 0 0 12.5 5.5z"/></svg>,
+            Music: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>,
+            Mic2: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 8-9.04 9.06a2.82 2.82 0 1 0 3.98 3.98L16 12"/><circle cx="17" cy="7" r="5"/></svg>,
+            Footprints: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 11 3.8 11 8c0 1.25-1 2-1 3 0 .74.4 1.43 1 2"/><path d="M13.12 14c-.1 3.16.88 6 3.38 6 2.5 0 3.38-3.04 3.38-6 0-3.3-1.62-4-3.38-6-.64 0-1.5.3-2.02.85"/></svg>,
+            Church: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m18 7 4 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9l4-2"/><path d="M14 22v-4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v4"/><path d="M18 22V5l-6-3-6 3v17"/><path d="M12 7v5"/><line x1="10" x2="14" y1="9" y2="9"/></svg>,
+            Moon: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>,
+            X: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>,
+            Star: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
+            ArrowRight: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>,
+            Gift: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect width="20" height="5" x="2" y="7"/><line x1="12" x2="12" y1="22" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+        };
+
+        const { 
+            ChevronDown, ChevronUp, BookOpen, Activity, Heart, CheckCircle2, AlertCircle,
+            Cross, ScrollText, Play, Pause, RefreshCw, Clock, Flame, Music, Mic2,
+            Footprints, Church, Moon, X, Star, ArrowRight, Gift
+        } = Icons;
+
+        // --- COMPONENTES AUXILIARES ---
+
+        const RosaryIcon = ({ size = 20, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <circle cx="12" cy="8" r="6" strokeDasharray="1 3" />
+                <path d="M12 14v3" />
+                <path d="M12 17v5" />
+                <path d="M10 19h4" />
+            </svg>
+        );
+
+        const DesertProgress = ({ currentDay, totalDays }) => {
+            const percentage = (currentDay / totalDays) * 100;
+
+            return (
+                <div className="fixed top-0 left-0 w-full z-50 bg-[#2D1B36] border-b border-[#96712E]/30 shadow-2xl">
+                    <div className="container mx-auto px-4 h-14 flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                            <div className="p-1.5 rounded-full bg-[#4C1D95]/20 border border-[#96712E]/50">
+                                <Footprints size={14} className="text-[#FCD34D]" />
+                            </div>
+                            <div className="flex flex-col">
+                                <span className="text-[10px] uppercase tracking-[0.2em] text-[#96712E] font-bold leading-none mb-0.5">Itinerario Cuaresmal</span>
+                                <span className="text-[#E9D5FF] font-sacred text-sm leading-none">Camino del Desierto</span>
+                            </div>
+                        </div>
+                        <div className="flex items-end flex-col">
+                            <div className="flex items-baseline gap-1 text-[#FDFBF7] font-sacred">
+                                <span className="text-lg font-bold">Día {currentDay}</span>
+                                <span className="text-xs text-gray-500">/ {totalDays}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="relative w-full h-1 bg-[#1A1025]">
+                        <div 
+                            className="absolute top-0 left-0 h-full bg-gradient-to-r from-[#96712E] via-[#D97706] to-[#FCD34D] transition-all duration-1000 ease-out"
+                            style={{ width: `${percentage}%` }}
+                        >
+                            <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-2 h-2 bg-[#FCD34D] rounded-full shadow-[0_0_10px_#FCD34D]"></div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const Accordion = ({ title, subtitle, icon: Icon, children, colorClass = "bg-[#F5F3FF]", step, defaultOpen = false }) => {
+            const [isOpen, setIsOpen] = useState(defaultOpen);
+
+            return (
+                <div className={`mb-6 rounded-lg overflow-hidden border border-purple-100/50 shadow-sm transition-all duration-500 ${isOpen ? 'shadow-xl ring-1 ring-purple-900/10' : 'bg-white/80 backdrop-blur-sm'}`}>
+                    <button 
+                        onClick={() => setIsOpen(!isOpen)}
+                        className={`w-full flex items-center justify-between p-6 ${isOpen ? 'bg-[#F3EFEA]/80' : 'bg-white/60'} hover:bg-[#F9F7F5] transition-colors border-b border-transparent ${isOpen ? 'border-purple-100' : ''}`}
+                    >
+                        <div className="flex items-center gap-5 text-left">
+                            <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-sacred text-lg border ${isOpen ? 'bg-[#4C1D95] text-[#FDFBF7] border-[#4C1D95]' : 'bg-[#F5F5F4] text-gray-500 border-gray-200'}`}>
+                                {step}
+                            </div>
+                            <div>
+                                <h3 className="font-sacred font-bold text-[#2D1B36] text-xl leading-tight">{title}</h3>
+                                {subtitle && <p className="text-xs text-[#96712E] font-bold uppercase tracking-[0.15em] mt-1">{subtitle}</p>}
+                            </div>
+                        </div>
+                        {isOpen ? <ChevronUp className="text-[#4C1D95]" /> : <ChevronDown className="text-gray-400" />}
+                    </button>
+                    
+                    <div 
+                        className={`transition-all duration-500 ease-in-out ${isOpen ? 'opacity-100' : 'opacity-0'}`}
+                        style={{
+                            display: 'grid',
+                            gridTemplateRows: isOpen ? '1fr' : '0fr'
+                        }}
+                    >
+                        <div className="overflow-hidden">
+                            <div className="p-8 bg-white/90 text-gray-800 font-reading leading-relaxed text-lg border-t border-purple-50">
+                                {children}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const PrayerAccordion = ({ title, children }) => {
+            const [isOpen, setIsOpen] = useState(false);
+            return (
+                <div className="mt-2 border border-[#E9D5FF] rounded-lg bg-[#FAF5FF] overflow-hidden">
+                    <button 
+                        onClick={() => setIsOpen(!isOpen)}
+                        className="w-full p-4 flex items-center justify-between text-left hover:bg-[#F3E8FF] transition-colors"
+                    >
+                        <span className="text-sm font-bold text-[#4C1D95] uppercase tracking-wide flex items-center gap-2">
+                            <Church size={16} /> {title}
+                        </span>
+                        {isOpen ? <ChevronUp size={16} className="text-[#4C1D95]" /> : <ChevronDown size={16} className="text-gray-400" />}
+                    </button>
+                    {isOpen && (
+                        <div className="p-6 bg-white border-t border-[#E9D5FF] text-gray-700 font-reading space-y-4">
+                            {children}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const CheckItem = ({ text, subtext, highlight = false }) => {
+            const [checked, setChecked] = useState(false);
+            return (
+                <div 
+                    onClick={() => setChecked(!checked)}
+                    className={`group relative flex items-start gap-5 p-5 rounded-xl cursor-pointer border transition-all duration-300 ${
+                        checked 
+                            ? 'bg-[#F0FDF4]/90 border-green-200 shadow-inner' 
+                            : highlight 
+                                ? 'bg-[#FFFBEB]/90 border-[#FCD34D] shadow-md' 
+                                : 'bg-white/80 border-[#E7E5E4] hover:border-[#D8B4FE] hover:shadow-lg backdrop-blur-sm'
+                    }`}
+                >
+                    <div className={`mt-1 min-w-[28px] h-[28px] rounded-full border-2 flex items-center justify-center transition-colors ${
+                        checked ? 'border-green-600 bg-green-600' : 'border-gray-300 group-hover:border-[#9333EA]'
+                    }`}>
+                        {checked && <CheckCircle2 size={18} className="text-white" />}
+                    </div>
+                    <div>
+                        <p className={`font-sacred font-bold text-xl transition-colors ${checked ? 'text-green-900 line-through decoration-green-500/30' : 'text-[#2D1B36]'}`}>{text}</p>
+                        {subtext && <p className={`font-reading text-base mt-2 transition-colors ${checked ? 'text-green-800/60' : 'text-gray-600'}`}>{subtext}</p>}
+                    </div>
+                    {highlight && !checked && (
+                        <span className="absolute top-0 right-0 -mt-2 -mr-2 flex h-4 w-4">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                            <span className="relative inline-flex rounded-full h-4 w-4 bg-amber-500"></span>
+                        </span>
+                    )}
+                </div>
+            );
+        };
+
+        const ExamenModal = ({ isOpen, onClose }) => {
+            if (!isOpen) return null;
+
+            return (
+                <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[#2D1B36]/90 backdrop-blur-sm fade-in">
+                    <div className="bg-[#FDFBF7] w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border-2 border-[#96712E] relative">
+                        <button 
+                            onClick={onClose}
+                            className="absolute top-3 right-3 p-2 rounded-full bg-black/10 hover:bg-black/20 text-[#2D1B36] transition-colors"
+                        >
+                            <X size={20} />
+                        </button>
+
+                        <div className="bg-[#2D1B36] p-6 text-center border-b border-[#96712E]/30">
+                            <div className="mx-auto w-12 h-12 rounded-full bg-[#4C1D95] flex items-center justify-center border border-[#96712E] mb-3">
+                                <Moon size={24} className="text-[#FCD34D]" />
+                            </div>
+                            <h3 className="font-sacred text-2xl text-[#FDFBF7] mb-1">El Vigilante</h3>
+                            <p className="text-[10px] uppercase tracking-[0.2em] text-[#FCD34D] font-bold">Examen de Conciencia Diario</p>
+                        </div>
+                        
+                        <div className="p-8 space-y-6">
+                            <p className="font-reading text-center text-gray-600 italic mb-2">
+                                "Antes de dormir, revisa si has sido capaz de reconocer a Jesús en tu prójimo."
+                            </p>
+
+                            <div className="space-y-5">
+                                <div className="flex gap-4 items-start">
+                                    <span className="flex-shrink-0 w-6 h-6 rounded-full bg-[#4C1D95] text-white flex items-center justify-center text-xs font-bold mt-0.5">1</span>
+                                    <p className="font-sacred text-[#2D1B36] text-lg leading-tight">¿He mirado hoy a los demás, especialmente a los más necesitados o difíciles, con los ojos de Cristo?</p>
+                                </div>
+                                <div className="w-full h-px bg-[#E7E5E4]"></div>
+                                <div className="flex gap-4 items-start">
+                                    <span className="flex-shrink-0 w-6 h-6 rounded-full bg-[#4C1D95] text-white flex items-center justify-center text-xs font-bold mt-0.5">2</span>
+                                    <p className="font-sacred text-[#2D1B36] text-lg leading-tight">¿Fui indiferente ante la necesidad (física o emocional) de un hermano por estar centrado en mis propios problemas?</p>
+                                </div>
+                                <div className="w-full h-px bg-[#E7E5E4]"></div>
+                                <div className="flex gap-4 items-start">
+                                    <span className="flex-shrink-0 w-6 h-6 rounded-full bg-[#4C1D95] text-white flex items-center justify-center text-xs font-bold mt-0.5">3</span>
+                                    <p className="font-sacred text-[#2D1B36] text-lg leading-tight">¿Hice mis buenas acciones para ser reconocido, o busqué servir a Dios a través de un servicio humilde y oculto?</p>
+                                </div>
+                            </div>
+
+                            <button 
+                                onClick={onClose}
+                                className="w-full mt-4 py-4 bg-[#2D1B36] text-[#FDFBF7] rounded-xl font-bold uppercase tracking-[0.15em] text-xs hover:bg-[#4C1D95] transition-all shadow-lg active:scale-[0.98] flex items-center justify-center gap-2"
+                            >
+                                <CheckCircle2 size={16} />
+                                Concluir el Día
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const MeditationTimer = () => {
+            const DURATION = 300; 
+            const [timeLeft, setTimeLeft] = useState(DURATION);
+            const [isActive, setIsActive] = useState(false);
+            const [progress, setProgress] = useState(100);
+
+            useEffect(() => {
+                let interval = null;
+                if (isActive && timeLeft > 0) {
+                    interval = setInterval(() => {
+                        setTimeLeft((prev) => prev - 1);
+                        setProgress(((timeLeft - 1) / DURATION) * 100);
+                    }, 1000);
+                } else if (timeLeft === 0) {
+                    setIsActive(false);
+                }
+                return () => clearInterval(interval);
+            }, [isActive, timeLeft]);
+
+            const toggleTimer = () => setIsActive(!isActive);
+            const resetTimer = () => {
+                setIsActive(false);
+                setTimeLeft(DURATION);
+                setProgress(100);
+            };
+
+            const formatTime = (seconds) => {
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            };
+
+            return (
+                <div className="flex flex-col items-center justify-center p-8 bg-[#FAF5FF]/80 backdrop-blur-sm rounded-2xl border border-[#E9D5FF] mt-6">
+                    <div className="relative w-56 h-56 mb-8">
+                        <svg className="w-full h-full -rotate-90 transform">
+                            <circle cx="112" cy="112" r="100" stroke="#E9D5FF" strokeWidth="4" fill="transparent" />
+                            <circle 
+                                cx="112" cy="112" r="100" 
+                                stroke="#7C3AED" strokeWidth="6" fill="transparent" 
+                                strokeDasharray={2 * Math.PI * 100} 
+                                strokeDashoffset={2 * Math.PI * 100 * ((100 - progress) / 100)}
+                                className="transition-all duration-1000 ease-linear"
+                                strokeLinecap="round"
+                            />
+                        </svg>
+                        <div className="absolute inset-0 flex flex-col items-center justify-center">
+                            <span className="text-5xl font-sacred font-bold text-[#4C1D95] tabular-nums">{formatTime(timeLeft)}</span>
+                            <span className="text-xs uppercase tracking-[0.3em] text-[#96712E] mt-2 font-bold">Silencio</span>
+                        </div>
+                    </div>
+                    
+                    <div className="flex gap-6">
+                        <button 
+                            onClick={toggleTimer}
+                            className="flex items-center gap-3 px-8 py-3 bg-[#4C1D95] hover:bg-[#3B0764] text-[#FDFBF7] rounded-full font-bold transition-all shadow-lg hover:shadow-[#4C1D95]/30 active:scale-95 uppercase tracking-widest text-xs"
+                        >
+                            {isActive ? <Pause size={16} /> : <Play size={16} />}
+                            {isActive ? 'Pausar' : 'Iniciar'}
+                        </button>
+                        <button 
+                            onClick={resetTimer}
+                            className="p-3 bg-white border border-gray-300 text-gray-500 rounded-full hover:bg-gray-50 hover:text-[#4C1D95] transition-colors"
+                            title="Reiniciar"
+                        >
+                            <RefreshCw size={20} />
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- COMPONENTE PRINCIPAL (DÍA 6) ---
+        function Day6Itinerary() {
+            const [showExamen, setShowExamen] = useState(false);
+
+            return (
+                <div className="min-h-screen font-reading text-[#2D1B36] flex flex-col bg-desert-theme pt-14 text-reading">
+                    
+                    <ExamenModal isOpen={showExamen} onClose={() => setShowExamen(false)} />
+                    
+                    <DesertProgress currentDay={6} totalDays={40} />
+                    
+                    <header className="relative text-[#FDFBF7] py-16 lg:py-20 overflow-hidden shrink-0 shadow-2xl border-b-8 border-[#96712E]">
+                        <div 
+                            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+                            style={{ backgroundImage: "url('https://i.postimg.cc/kDr2xG3p/Gemini-Generated-Image-kmerfqkmerfqkmer-(1).png')" }}
+                        ></div>
+                        <div className="absolute inset-0 bg-[#2D1B36]/85 mix-blend-multiply"></div>
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#2D1B36] via-[#2D1B36]/60 to-transparent"></div>
+                        
+                        <div className="relative z-10 container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8">
+                            <div className="text-center md:text-left">
+                                <div className="inline-flex items-center gap-3 px-4 py-1.5 bg-[#4C1D95]/50 rounded-full border border-[#7C3AED]/30 mb-6 backdrop-blur-sm">
+                                    <Flame size={14} className="text-amber-400 fill-amber-400 animate-pulse" />
+                                    <span className="text-xs font-bold tracking-[0.3em] uppercase text-[#E9D5FF]">Día 6 • 23 FEB</span>
+                                </div>
+                                <h1 className="text-4xl md:text-6xl font-sacred font-bold mb-4 tracking-tight text-white drop-shadow-md">El Rostro en el Desierto</h1>
+                                <div className="h-1 w-24 bg-[#96712E] mb-6 mx-auto md:mx-0"></div>
+                                <p className="text-[#E9D5FF] italic text-xl md:text-2xl font-light font-sacred">"Lo que hicisteis con uno de estos, mis hermanos más pequeños, conmigo lo hicisteis."</p>
+                            </div>
+                            
+                            <div className="hidden md:flex flex-col items-center justify-center w-32 h-32 rounded-full border-4 border-[#96712E]/30 bg-[#2D1B36]/50 backdrop-blur-md text-[#FDFBF7] shadow-[0_0_30px_rgba(150,113,46,0.2)]">
+                               <span className="text-[10px] uppercase tracking-[0.3em] text-[#96712E] font-bold">Febrero</span>
+                               <span className="text-4xl font-bold font-sacred mt-1">23</span>
+                            </div>
+                        </div>
+                    </header>
+
+                    <main className="flex-grow container mx-auto px-4 md:px-8 py-16 max-w-7xl">
+                        
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 xl:gap-16">
+                            
+                            <div className="lg:col-span-5 flex flex-col gap-10">
+                                
+                                <div className="flex items-center gap-3 border-b-2 border-[#E7E5E4] pb-2">
+                                    <BookOpen size={24} className="text-[#7C3AED]"/>
+                                    <h2 className="text-sm font-bold text-gray-500 uppercase tracking-[0.2em]">El Camino de la Oración</h2>
+                                </div>
+                                
+                                <div className="rounded-xl overflow-hidden shadow-md border border-[#E7E5E4] -mt-4">
+                                    <img 
+                                        src="https://i.postimg.cc/zXwFc7Fv/Gemini-Generated-Image-64dzkv64dzkv64dz.png" 
+                                        alt="Jesús en el Desierto" 
+                                        className="w-full h-auto object-cover opacity-90 hover:opacity-100 transition-opacity duration-700"
+                                    />
+                                </div>
+
+                                {/* 1. STATIO */}
+                                <div className="bg-white/90 backdrop-blur-sm border border-[#E7E5E4] rounded-lg p-8 shadow-sm relative overflow-hidden">
+                                    <div className="absolute top-0 left-0 w-1.5 h-full bg-[#96712E]"></div>
+                                    <div className="flex items-center gap-3 mb-6">
+                                        <span className="w-8 h-8 rounded-full bg-[#F5F5F4] text-[#78716C] flex items-center justify-center text-sm font-bold border border-gray-200">1</span>
+                                        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-[#96712E]">Statio (Preparación)</h3>
+                                    </div>
+                                    
+                                    <div className="mb-6 font-reading text-lg text-gray-700 space-y-4">
+                                        <p className="flex items-center gap-3">
+                                            <span className="w-2 h-2 rounded-full bg-[#D6D3D1]"></span>
+                                            Por la señal de la Santa Cruz, de nuestros enemigos líbranos Señor, Dios nuestro.
+                                        </p>
+                                        <p className="flex items-center gap-3">
+                                           <span className="w-2 h-2 rounded-full bg-[#D6D3D1]"></span>
+                                           <strong>En el nombre del Padre, y del Hijo y del Espíritu Santo. Amén.</strong>
+                                        </p>
+                                    </div>
+
+                                    <blockquote className="font-sacred italic text-xl text-[#4C1D95] border-t border-gray-100 pt-6 leading-relaxed">
+                                        "Señor, en este desierto me llamas a salir de mi egoísmo. Abre mis ojos para reconocerte en el hermano que sufre y dame un corazón dispuesto a amar con obras y en verdad."
+                                    </blockquote>
+                                </div>
+
+                                {/* 2. LECTIO */}
+                                <div>
+                                    <Accordion 
+                                        step="2"
+                                        title="Lectio Divina: El Juicio del Amor" 
+                                        subtitle="Mateo 25, 31-46" 
+                                        icon={ScrollText}
+                                        colorClass="bg-[#FFFBEB]"
+                                        defaultOpen={true}
+                                    >
+                                        <div className="prose prose-lg max-w-none text-gray-700 font-reading">
+                                            
+                                            <div className="bg-[#FFFBEB] p-5 rounded-lg border border-[#FCD34D]/50 mb-8 shadow-sm">
+                                                <div className="flex items-start gap-3">
+                                                    <BookOpen className="text-[#96712E] shrink-0 mt-0.5" size={20} />
+                                                    <p className="text-sm text-[#78350F] font-reading m-0 leading-relaxed">
+                                                        <strong>La Palabra de Dios:</strong> Reflexiona hoy sobre el Evangelio de Mateo 25, 31-46. Este pasaje no es una simple parábola más; es el <strong>testamento espiritual de Jesús</strong>. Es literalmente su último gran discurso público antes de entrar en los días de su Pasión y Muerte. En él, Cristo nos revela el criterio definitivo por el cual será evaluada nuestra existencia.
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            {/* EXÉGESIS Y EXPLICACIONES AMPLIADAS */}
+                                            <div className="mb-10">
+                                                <h4 className="font-sacred font-bold text-[#4C1D95] text-2xl mb-4 border-b border-purple-100 pb-2 inline-block">1. El Verdadero Ayuno que Agrada a Dios</h4>
+                                                <p className="mb-4 leading-relaxed">
+                                                    La Cuaresma comienza a menudo con un enfoque en la mortificación personal (dejar de comer carne, renunciar a un dulce). Sin embargo, el profeta Isaías (Is 58) ya advertía al pueblo de Israel que de nada sirve doblegar la cabeza como un junco si el corazón permanece de piedra frente al hermano. El verdadero ayuno que agrada a Dios es <em>"romper las cadenas injustas, compartir el pan con el hambriento, hospedar a los pobres sin techo y vestir al desnudo"</em>. La devoción que no se traduce en caridad concreta y tangible es solo una ilusión espiritual. Como nos advierte el apóstol Santiago: <em>"La fe sin obras está muerta"</em>.
+                                                </p>
+                                                
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                                                    <div className="bg-[#F9FAFB] p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                                                        <h5 className="font-bold text-[#1D4ED8] mb-3 flex items-center gap-2">
+                                                            <Activity size={16} /> Obras Corporales
+                                                        </h5>
+                                                        <ul className="list-disc pl-5 text-sm space-y-1.5 text-gray-600">
+                                                            <li>Dar de comer al hambriento.</li>
+                                                            <li>Dar de beber al sediento.</li>
+                                                            <li>Dar posada al peregrino.</li>
+                                                            <li>Vestir al desnudo.</li>
+                                                            <li>Visitar a los enfermos.</li>
+                                                            <li>Visitar a los presos.</li>
+                                                            <li>Enterrar a los muertos.</li>
+                                                        </ul>
+                                                    </div>
+                                                    <div className="bg-[#F9FAFB] p-5 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                                                        <h5 className="font-bold text-[#1D4ED8] mb-3 flex items-center gap-2">
+                                                            <Heart size={16} /> Obras Espirituales
+                                                        </h5>
+                                                        <ul className="list-disc pl-5 text-sm space-y-1.5 text-gray-600">
+                                                            <li>Enseñar al que no sabe.</li>
+                                                            <li>Dar buen consejo al que lo necesita.</li>
+                                                            <li>Corregir al que se equivoca.</li>
+                                                            <li>Perdonar las ofensas.</li>
+                                                            <li>Consolar al triste.</li>
+                                                            <li>Soportar con paciencia los defectos.</li>
+                                                            <li>Rezar por vivos y difuntos.</li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div className="mb-10">
+                                                <h4 className="font-sacred font-bold text-[#4C1D95] text-2xl mb-4 border-b border-purple-100 pb-2 inline-block">2. El "Sacramento del Hermano"</h4>
+                                                <p className="mb-4 leading-relaxed">
+                                                    El gran misterio de la Encarnación (Dios haciéndose hombre) llega aquí a su extremo más radical. Jesús no solo nos pide amar a los pobres por lástima o filantropía; Él afirma una identificación mística profunda: <strong>"A Mí me lo hicisteis"</strong>. 
+                                                </p>
+                                                <blockquote className="border-l-4 border-[#96712E] pl-4 italic text-gray-600 mb-4 bg-gray-50 p-4 rounded-r-lg">
+                                                    "¿Deseas honrar el cuerpo de Cristo? No lo desprecies cuando esté desnudo. No lo honres aquí en el templo con vestiduras de seda, para luego ignorarlo afuera, donde sufre de frío y desnudez. Porque el mismo que dijo: 'Este es mi cuerpo', dijo también: 'Tuve hambre y no me disteis de comer'." <br/>
+                                                    <span className="text-sm font-bold not-italic mt-2 block text-[#96712E]">- San Juan Crisóstomo</span>
+                                                </blockquote>
+                                                <p className="leading-relaxed">
+                                                    La Eucaristía en el altar y el Cristo en el pobre son inseparables. Si adoramos a Dios en la Hostia Consagrada pero lo pisoteamos o ignoramos en el mendigo, nuestra adoración está fracturada. El hermano, especialmente el que sufre, se convierte en un verdadero "sacramento" (un signo visible) de la presencia invisible de Dios.
+                                                </p>
+                                            </div>
+
+                                            <div className="mb-10">
+                                                <h4 className="font-sacred font-bold text-[#4C1D95] text-2xl mb-4 border-b border-purple-100 pb-2 inline-block">3. La Sorpresa del Amor Auténtico</h4>
+                                                <p className="mb-4 leading-relaxed">
+                                                    Hay un detalle bellísimo y revelador en el relato evangélico: tanto los justos como los injustos responden con la misma pregunta de asombro: <em>"Señor, ¿cuándo te vimos...?"</em>. Los justos no sabían que estaban atendiendo a Cristo. Ayudaron al pobre simplemente porque tenía hambre, porque sufría, movidos por una compasión genuina. Su amor no era un cálculo frío para ganar un "ticket" al cielo; era el desbordamiento natural de un corazón transformado. El amor cristiano es desinteresado y puro, actúa en el anonimato sin buscar el reconocimiento.
+                                                </p>
+                                            </div>
+
+                                            <div className="mb-10">
+                                                <h4 className="font-sacred font-bold text-[#4C1D95] text-2xl mb-4 border-b border-purple-100 pb-2 inline-block">4. El Veneno Mortal del Pecado de Omisión</h4>
+                                                <p className="mb-4 leading-relaxed">
+                                                    El aspecto más aterrador de este juicio divino es el motivo de la condena para los que están a la izquierda. No son enviados al castigo por haber sido asesinos, ladrones o estafadores. Son condenados por el "pecado de omisión". Es decir, por lo que <em>no hicieron</em>. Vieron la necesidad, escucharon el llanto, pero decidieron cruzar a la otra acera. 
+                                                </p>
+                                                <p className="leading-relaxed">
+                                                    Es el mismo pecado del rico epulón, que no es que maltratara activamente a Lázaro; simplemente, no lo veía, no le importaba. El Papa Francisco lo ha llamado "la globalización de la indiferencia". Construimos muros de cristal a nuestro alrededor para no ser perturbados por el dolor ajeno. Y en esa burbuja cómoda, nuestra alma se asfixia y muere.
+                                                </p>
+                                            </div>
+
+                                            <div className="mb-10">
+                                                <h4 className="font-sacred font-bold text-[#4C1D95] text-2xl mb-4 border-b border-purple-100 pb-2 inline-block">5. El Examen Final de la Vida</h4>
+                                                <p className="mb-4 leading-relaxed">
+                                                    Todo este pasaje nos despierta a una realidad ineludible: el Juicio Final no será un test de teología erudita. Dios no nos preguntará cuántos títulos académicos obtuvimos, cuánto saldo dejamos en el banco, ni siquiera cuántas devociones recitamos mecánicamente con los labios mientras el corazón estaba lejos. El examen final tiene una sola materia: el <strong>Amor</strong>. El juicio no es una balanza ciega y fría de la justicia humana, sino la revelación cruda y radiante de cuánto nos hemos dejado transformar por Cristo para amar como Él nos amó.
+                                                </p>
+                                            </div>
+
+                                            <div className="bg-[#FAF5FF] p-6 rounded-lg border border-[#E9D5FF] mt-10 relative shadow-inner">
+                                                <div className="absolute top-0 left-0 w-1.5 h-full bg-[#7C3AED] rounded-l-lg"></div>
+                                                <h5 className="font-bold text-[#581C87] mb-3 text-sm uppercase tracking-widest flex items-center gap-2">
+                                                    <Activity size={18} /> Llave de Lectura para hoy
+                                                </h5>
+                                                <p className="italic text-[#6B21A8] text-2xl font-sacred leading-relaxed mb-4">
+                                                    "A la tarde te examinarán en el amor. Aprende a amar a Dios como Dios quiere ser amado." <br/><span className="text-sm font-bold not-italic mt-2 block">- San Juan de la Cruz</span>
+                                                </p>
+                                                <p className="text-[#4C1D95] font-reading text-lg leading-relaxed">
+                                                    La verdadera medida de tu progreso en esta Cuaresma no es cuán estricta es tu dieta ni cuántos sacrificios físicos soportas. Si todo eso no te lleva a mirar con más misericordia al hermano insoportable, al pobre ignorado o al familiar herido, de poco servirá. Hoy, pide la gracia de tener ojos para ver y manos dispuestas a servir.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </Accordion>
+                                </div>
+
+                                {/* 3. MEDITATIO */}
+                                <div className="bg-white/90 backdrop-blur-sm rounded-xl p-8 shadow-md border border-[#E7E5E4] relative">
+                                    <div className="absolute top-0 right-0 p-4 opacity-10">
+                                        <Clock size={100} />
+                                    </div>
+                                    <div className="flex items-center gap-3 mb-8 relative z-10">
+                                        <span className="w-8 h-8 rounded-full bg-[#F3E8FF] text-[#7C3AED] flex items-center justify-center text-sm font-bold border border-purple-100">3</span>
+                                        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-[#7C3AED]">Meditatio (Silencio)</h3>
+                                    </div>
+                                    
+                                    <p className="text-center font-sacred font-bold text-2xl text-[#2D1B36] mb-4 px-4 leading-tight relative z-10">
+                                        "¿Quién es el 'Lázaro' a la puerta de mi vida al que estoy ignorando? ¿De qué manera mi egoísmo me impide ver la necesidad (física o espiritual) de los que me rodean hoy?"
+                                    </p>
+                                    
+                                    <MeditationTimer />
+                                </div>
+
+                                {/* 4. ORATIO */}
+                                <div className="bg-[#2D1B36]/95 backdrop-blur-sm rounded-xl p-8 shadow-2xl border border-[#4C1D95] text-[#FDFBF7] relative overflow-hidden">
+                                    <div className="absolute top-0 right-0 p-4 opacity-5">
+                                        <Mic2 size={120} />
+                                    </div>
+
+                                    <div className="flex items-center gap-3 mb-6 relative z-10">
+                                        <span className="w-8 h-8 rounded-full bg-[#4C1D95] text-[#FCD34D] flex items-center justify-center text-sm font-bold border border-[#7C3AED]">4</span>
+                                        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-[#FCD34D]">Oratio (Respuesta)</h3>
+                                    </div>
+
+                                    <p className="font-reading text-gray-300 mb-6">
+                                        Pide al Señor la gracia de tener un corazón de carne, sensible al dolor ajeno, capaz de amar sin esperar nada a cambio.
+                                    </p>
+
+                                    <div className="bg-black/40 rounded-lg p-6 mb-6 border-l-2 border-[#FCD34D]">
+                                        <h4 className="font-sacred text-xl text-[#E9D5FF] mb-2">Oración para aprender a amar</h4>
+                                        <p className="italic text-gray-300 leading-relaxed">
+                                            "Señor, abre mis ojos, para que pueda ver tu rostro en mis hermanos.<br/>
+                                            Abre mis oídos, para oír el clamor de los que sufren.<br/>
+                                            Abre mi corazón, para que no me encierre en mi propio bienestar.<br/><br/>
+                                            Enséñame a no pasar de largo,<br/>
+                                            a detenerme ante la necesidad del otro,<br/>
+                                            y a servirte a Ti en los más pequeños.<br/>
+                                            Que al final de mis días, pueda escuchar de tus labios:<br/>
+                                            'Ven, bendito de mi Padre'. Amén."
+                                        </p>
+                                    </div>
+
+                                    <a 
+                                        href="https://www.youtube.com/watch?v=QQRpW3NQ-cA" 
+                                        target="_blank" 
+                                        rel="noopener noreferrer"
+                                        className="block rounded-lg overflow-hidden border border-[#4C1D95] shadow-2xl bg-black/60 group relative"
+                                    >
+                                        <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/30 group-hover:bg-black/20 transition-colors">
+                                            <div className="w-16 h-16 rounded-full bg-[#FCD34D]/90 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform backdrop-blur-sm border border-white/20">
+                                                <Play size={32} className="text-[#2D1B36] ml-1" fill="currentColor" />
+                                            </div>
+                                        </div>
+                                        <img 
+                                            src="https://img.youtube.com/vi/QQRpW3NQ-cA/maxresdefault.jpg" 
+                                            alt="Música de Meditación - Ouvir no YouTube" 
+                                            className="w-full aspect-video object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500"
+                                        />
+                                        <div className="absolute bottom-0 left-0 w-full p-3 bg-gradient-to-t from-black/80 to-transparent text-xs text-white/90 font-bold uppercase tracking-widest text-center">
+                                            Toca para escuchar en YouTube
+                                        </div>
+                                    </a>
+                                    
+                                    <div className="flex items-center justify-center gap-2 mt-4 opacity-60">
+                                        <Music size={14} />
+                                        <span className="text-[10px] uppercase tracking-widest">Canto de Misericordia (Taizé)</span>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            {/* COLUMNA DERECHA: ACTIO */}
+                            <div className="lg:col-span-7">
+                                <div className="sticky top-20">
+                                    <div className="flex items-center justify-between mb-6 pb-2 border-b-2 border-[#E7E5E4]">
+                                        <div className="flex items-center gap-4">
+                                            <span className="w-10 h-10 rounded-full bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center font-sacred font-bold text-xl border border-blue-200 shadow-sm">5</span>
+                                            <h2 className="text-sm font-bold text-gray-500 uppercase tracking-[0.2em]">
+                                                Actio (Compromiso)
+                                            </h2>
+                                        </div>
+                                        <span className="text-[10px] font-bold bg-[#EFF6FF] text-[#1E3A8A] px-3 py-1.5 rounded-full border border-blue-200 uppercase tracking-widest">
+                                            Lunes
+                                        </span>
+                                    </div>
+                                    
+                                    <div className="bg-white/90 backdrop-blur-sm p-8 md:p-10 rounded-2xl shadow-xl shadow-[#2D1B36]/5 border border-[#E7E5E4] space-y-8 relative overflow-hidden">
+                                        <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-[#1D4ED8] via-[#3B82F6] to-[#1D4ED8]"></div>
+                                        
+                                        <div className="mb-4">
+                                            <h3 className="font-sacred text-4xl font-bold text-[#2D1B36] mb-3">
+                                                La Práctica de la Misericordia
+                                            </h3>
+                                            <p className="font-reading text-lg text-gray-500">Haz el bien hoy mismo. No esperes a mañana para ser respuesta a la necesidad de otro.</p>
+                                        </div>
+
+                                        <div className="bg-[#EFF6FF] rounded-xl p-6 mb-2 border border-blue-200 shadow-sm">
+                                            <h4 className="font-sacred text-xl text-[#1E3A8A] mb-3 flex items-center gap-2 font-bold">
+                                                <AlertCircle size={20} /> Orientación de la Iglesia
+                                            </h4>
+                                            <p className="font-reading text-gray-700 mb-3 leading-relaxed text-sm">
+                                                <strong>Limosna Cuaresmal:</strong> Dar limosna nos hace volver a la realidad de que no somos dueños absolutos de nuestros bienes, sino administradores. La limosna reeduca nuestra mirada hacia el otro y reordena nuestro corazón hacia Dios.
+                                            </p>
+                                            <p className="font-reading text-gray-700 leading-relaxed text-sm">
+                                                <strong>Propósito:</strong> Que tus actos de piedad no se queden encerrados en tu cuarto. Hoy, la oración debe tener pies y manos, debe traducirse en un alivio real para la cruz de un hermano.
+                                            </p>
+                                        </div>
+                                        
+                                        <div className="flex flex-col gap-4">
+                                            <CheckItem 
+                                                text="Un Acto de Caridad Oculta" 
+                                                subtext="Haz un favor, ayuda en una tarea, o ten un gesto generoso sin que nadie se entere y sin esperar ningún tipo de agradecimiento." 
+                                                highlight={true}
+                                            />
+                                            
+                                            <CheckItem 
+                                                text="Ayuno de Indiferencia" 
+                                                subtext="Hoy, mira a los ojos, saluda y sonríe a aquellas personas que normalmente te pasan desapercibidas (el conserje, el cajero, el indigente)." 
+                                            />
+
+                                            <CheckItem 
+                                                text="Dar de lo que cuesta" 
+                                                subtext="No des solo lo que te sobra. Separa hoy una ayuda material o económica que represente para ti una pequeña renuncia o sacrificio." 
+                                            />
+                                            
+                                            <div className="flex flex-col gap-2">
+                                                
+                                                <PrayerAccordion title="Oración: Por la Generosidad (S. Ignacio de Loyola)">
+                                                    <div className="space-y-4">
+                                                        <p className="italic text-gray-600 leading-relaxed text-sm">
+                                                            "Señor Jesús, enséñame a ser generoso,<br/>
+                                                            a servirte como lo mereces,<br/>
+                                                            a dar sin medida,<br/>
+                                                            a combatir sin miedo a las heridas,<br/>
+                                                            a trabajar sin buscar descanso,<br/>
+                                                            a gastarme sin esperar más recompensa<br/>
+                                                            que la de saber que hago Tu santa voluntad.<br/><br/>
+                                                            Amén."
+                                                        </p>
+                                                    </div>
+                                                </PrayerAccordion>
+                                            </div>
+                                        </div>
+
+                                        <div className="bg-[#FAF5FF] rounded-xl p-6 flex items-start gap-5 text-[#581C87] text-lg border border-[#E9D5FF]">
+                                            <Heart className="shrink-0 text-[#9333EA] mt-1" size={24} fill="currentColor" />
+                                            <p className="italic font-sacred">"No podemos hacer grandes cosas, solo cosas pequeñas con un gran amor." <br/><span className="text-sm not-italic mt-2 block font-bold">- Santa Teresa de Calcuta</span></p>
+                                        </div>
+                                        
+                                        <button 
+                                            onClick={() => setShowExamen(true)}
+                                            className="w-full py-5 mt-4 bg-[#2D1B36] text-[#FDFBF7] rounded-xl font-bold uppercase tracking-[0.2em] text-xs hover:bg-[#4C1D95] transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-3 active:scale-[0.98]"
+                                        >
+                                            <CheckCircle2 size={18} />
+                                            Concluir con Examen de Conciencia
+                                        </button>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        {/* LLAMADO AL ROSARIO */}
+                        <div className="mt-20 bg-[#FDFBF7] border-2 border-[#96712E]/20 rounded-3xl p-8 flex flex-col md:flex-row items-center justify-between gap-8 shadow-lg">
+                           <div className="flex items-center gap-6">
+                              <div className="w-16 h-16 bg-[#FCD34D]/20 rounded-full flex items-center justify-center text-[#96712E]">
+                                <RosaryIcon size={32} />
+                              </div>
+                              <div>
+                                <h3 className="font-sacred text-2xl text-[#2D1B36] font-bold">Arma contra el enemigo</h3>
+                                <p className="text-gray-600">El Rosario es el azote del demonio. Tómalo en tus manos hoy.</p>
+                              </div>
+                           </div>
+                           <a 
+                              href="https://santorosarioes.netlify.app/"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-8 py-3 bg-[#2D1B36] text-[#FDFBF7] rounded-full font-bold uppercase tracking-widest text-xs hover:bg-[#4C1D95] transition-colors flex items-center gap-2"
+                            >
+                              Rezar Ahora <ArrowRight size={14} />
+                            </a>
+                        </div>
+
+                        {/* LLAMADO A REGALAR / EVANGELIZAR */}
+                        <div className="mt-8 bg-gradient-to-br from-[#2D1B36] to-[#4C1D95] rounded-3xl p-8 md:p-10 shadow-2xl relative overflow-hidden border border-[#7C3AED]/30">
+                            <div className="absolute top-0 right-0 -mt-10 -mr-10 w-40 h-40 bg-[#96712E]/20 rounded-full blur-3xl"></div>
+                            <div className="absolute bottom-0 left-0 -mb-10 -ml-10 w-32 h-32 bg-[#FCD34D]/10 rounded-full blur-2xl"></div>
+                            
+                            <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                                <div className="flex-1 text-center md:text-left">
+                                    <div className="inline-flex items-center justify-center w-12 h-12 bg-[#FCD34D]/20 text-[#FCD34D] rounded-full mb-4">
+                                        <Gift size={24} />
+                                    </div>
+                                    <h3 className="font-sacred text-2xl md:text-3xl text-[#FDFBF7] font-bold mb-3">
+                                        ¿Conoces a alguien que necesita a Dios?
+                                    </h3>
+                                    <p className="text-[#E9D5FF] font-reading leading-relaxed mb-3 text-lg">
+                                        La fe crece cuando se comparte. No te guardes este tesoro. Sé un instrumento de gracia y regala este <strong>Itinerario Cuaresmal</strong> a un amigo o familiar.
+                                    </p>
+                                    <p className="text-[#FCD34D] font-reading text-sm font-bold uppercase tracking-wide">
+                                        Hemos preparado una oferta especial para que puedas evangelizar.
+                                    </p>
+                                </div>
+                                
+                                <a 
+                                    href="https://pay.hotmart.com/R104315521P?off=bsjlu74b&checkoutMode=10"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="shrink-0 w-full md:w-auto px-8 py-5 bg-[#FCD34D] text-[#2D1B36] rounded-xl font-bold uppercase tracking-widest text-xs hover:bg-[#FDFBF7] hover:scale-105 transition-all shadow-[0_0_30px_rgba(252,211,77,0.3)] flex items-center justify-center gap-2 text-center"
+                                >
+                                    <Gift size={18} className="shrink-0" /> Regalar con Descuento Especial
+                                </a>
+                            </div>
+                        </div>
+
+                        {/* FOOTER */}
+                        <div className="max-w-2xl mx-auto text-center opacity-80 mt-24 pb-12 border-t border-[#E7E5E4] pt-12">
+                          <Cross className="mx-auto mb-6 text-[#96712E]" size={36} strokeWidth={1.5} />
+                          <p className="font-sacred italic text-2xl text-[#2D1B36] mb-4">
+                            "Elige, pues, la vida."
+                          </p>
+                          <p className="text-[10px] uppercase tracking-[0.4em] text-gray-500 mt-8 font-bold">Itinerario Cuaresmal 2026</p>
+                          <a href="mailto:suporte@app.tscotelaro.com.br" className="block text-xs text-gray-400 mt-2 hover:text-[#96712E] transition-colors font-reading">
+                            suporte@app.tscotelaro.com.br
+                          </a>
+                        </div>
+
+                    </main>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<Day6Itinerary />);
+    </script>
+</body>
+</html>
